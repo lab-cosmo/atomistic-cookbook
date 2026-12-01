@@ -9,6 +9,7 @@ it on the `ipi-code website <http://ipi-code.org>`_, the `documentation pages
 <https://github.com/i-pi/i-pi>`_.
 
 - examples/thermostats/thermostats
+- examples/barostats/barostats
 - examples/path-integrals/path-integrals
 - examples/pi-metad/pi-metad
 - examples/heat-capacity/heat-capacity
@@ -23,3 +24,4 @@ it on the `ipi-code website <http://ipi-code.org>`_, the `documentation pages
 - examples/pet-phonons/pet-phonons
 - examples/bosons-fermions-pimd/bosons-fermions-pimd
 - examples/pkw/pkw
+- examples/pi-vibrations/morse_time_correlation_recipe
