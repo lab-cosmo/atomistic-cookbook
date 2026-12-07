@@ -58,7 +58,7 @@ cell = frames[0].get_cell().array
 cell_dimensions = np.linalg.norm(cell, axis=1)
 cutoff = np.min(cell_dimensions) / 2 - 1e-6  # Define the cutoff distance.
 smearing = cutoff / 6.0  # Smearing parameter for interaction potentials.
-lr_wavelength = 0.5 * smearing  # Wavelength for long-range interactions.
+lr_wavelength = smearing  # Wavelength for long-range interactions.
 
 params = {"lr_wavelength": lr_wavelength}
 
