@@ -27,5 +27,6 @@ training and evaluating ML models.
 - examples/ml-density/ml-density
 - examples/water-md/water-md
 - examples/water-ir-spectrum/water-ir-spectrum
+- examples/openmm-metatomic/benzene-lysozyme
 - examples/pkw/pkw
 - examples/pet-rho-omol25/pet-rho-omol25
