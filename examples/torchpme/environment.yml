@@ -9,5 +9,5 @@ dependencies:
     - matplotlib
     - numpy
     - vesin
-    - torch-pme
+    - torch-pme>=0.6
     - atomistic-cookbook-utils >=0.1,<0.2
