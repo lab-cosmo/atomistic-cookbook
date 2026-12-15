@@ -34,7 +34,6 @@ import time
 import ase.io
 import matplotlib.pyplot as plt
 import numpy as np
-import upet
 from atomistic_cookbook_utils import run_command
 from flashmd import get_pretrained
 
@@ -46,7 +45,7 @@ NORMAL_STEPS = 128
 TIMESTEP_FS = 0.5
 MTS_STEPS = 16
 MTS_TIMESTEP_FS = 4.0
-FLASHMD_TIMESTEP_FS = 16
+FLASHMD_TIMESTEP_FS = 32
 FLASHMD_STEPS = 8
 
 
@@ -73,9 +72,8 @@ ase.io.write(
     masses=True,
 )
 
-upet.save_upet(model="pet-mad", size="s", version="1.5.0", output=MODEL_PATH)
-
-_, flashmd_model = get_pretrained("pet-omatpes-v2", FLASHMD_TIMESTEP_FS)
+mlip, flashmd_model = get_pretrained("pet-mad-s-v1.5", FLASHMD_TIMESTEP_FS)
+mlip.save(MODEL_PATH)
 flashmd_model.save(f"flashmd-{FLASHMD_TIMESTEP_FS}.pt")
 
 
@@ -153,10 +151,7 @@ throughputs = {
 # O-H radial distribution functions
 # ---------------------------------
 #
-# We compute O-H radial distribution functions for all four trajectories. The
-# FlashMD curve should be interpreted separately from the three PET-MAD curves,
-# because FlashMD uses a different model and a much longer learned propagation
-# step.
+# We compute O-H radial distribution functions for all four trajectories.
 
 
 def read_lammps_trajectory(filename: str) -> list:
