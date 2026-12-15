@@ -46,7 +46,7 @@ NORMAL_STEPS = 128
 TIMESTEP_FS = 0.5
 MTS_STEPS = 16
 MTS_TIMESTEP_FS = 4.0
-FLASHMD_TIMESTEP_FS = 16
+FLASHMD_TIMESTEP_FS = 32
 FLASHMD_STEPS = 8
 
 
@@ -75,7 +75,7 @@ ase.io.write(
 
 upet.save_upet(model="pet-mad", size="s", version="1.5.0", output=MODEL_PATH)
 
-_, flashmd_model = get_pretrained("pet-omatpes-v2", FLASHMD_TIMESTEP_FS)
+_, flashmd_model = get_pretrained("pet-mad-s-v1.5", FLASHMD_TIMESTEP_FS)
 flashmd_model.save(f"flashmd-{FLASHMD_TIMESTEP_FS}.pt")
 
 
