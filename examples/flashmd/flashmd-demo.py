@@ -46,17 +46,17 @@ from ipi.scripting import InteractiveSimulation, read_output, read_trajectory
 
 # %%
 # We start by getting the FlashMD models from the ``flashmd`` package.
-# We will also use a PET model trained on the MATPES dataset as the accompanying energy
+# We will also use a PET-MAD-S v1.5 model as the accompanying energy
 # model
 
 device = "cpu"  # change to "cuda" if you have a GPU; don't forget to change it in the
 # i-PI xml input files as well!
 
-mlip_model, flashmd_model_16 = get_pretrained("pet-omatpes", 16)
-mlip_model, flashmd_model_64 = get_pretrained("pet-omatpes", 64)
+mlip_model, flashmd_model_16 = get_pretrained("pet-mad-s-v1.5", 16)
+mlip_model, flashmd_model_64 = get_pretrained("pet-mad-s-v1.5", 64)
 
 # We save the MLIP model to disk, since i-PI needs to read it from a file
-mlip_model.save("pet-omatpes.pt")
+mlip_model.save("pet-mad-s-v1.5.pt")
 
 
 # %%
