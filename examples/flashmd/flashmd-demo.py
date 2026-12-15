@@ -10,11 +10,11 @@ you can go `here <https://github.com/lab-cosmo/flashmd>`_.
 This example demonstrates how to run long-stride molecular dynamics using the
 universal FlashMD model. FlashMD predicts directly positions and momenta of atoms
 at a later time based on the current positions and momenta, and you can
-read about the architecture in 
+read about the architecture in
 `this paper <https://papers.nips.cc/paper_files/paper/2025/file/7ffade093764c9a59a777c3cbe346b97-Paper-Conference.pdf>`
 
 The model used in this example is trained to reproduce MD trajectories at the
-r2SCAN level of theory, computed with the 
+r2SCAN level of theory, computed with the
 `PET-MAD-1.5-S universal model <https://arxiv.org/html/2603.02089v1>`.
 You can read more about the model, its limitations and how to overcome them in
 `this preprint <http://arxiv.org/abs/2612.20905>`_.
