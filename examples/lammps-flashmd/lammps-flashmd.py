@@ -153,6 +153,7 @@ throughputs = {
 #
 # We compute O-H radial distribution functions for all four trajectories.
 
+
 def read_lammps_trajectory(filename: str) -> list:
     frames = ase.io.read(filename, ":")
     symbols = water.get_chemical_symbols()
