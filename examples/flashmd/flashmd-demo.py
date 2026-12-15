@@ -194,4 +194,68 @@ chemiscope.show(
         trajectory=True,
     ),
 )
+
+# %%
+# Liquid sulfur with a GLE thermostat
+# -----------------------------------
+#
+# Since FlashMD is not exactly symplectic, energy can leak between vibrational
+# modes. In long runs this leads to violations of equipartition and distorted
+# structural and dynamical properties. A
+# `generalized Langevin equation (GLE) thermostat <https://gle4md.org>`_ can
+# keep all modes at the target temperature at the same time, while disturbing
+# the dynamics much less than a strong white-noise Langevin thermostat. See
+# `this preprint <https://arxiv.org/abs/2612.20905>`_ for a detailed discussion,
+# including how to recover undisturbed vibrational spectra from GLE trajectories.
+#
+# Using a GLE with FlashMD only requires changing the thermostat section in the
+# i-PI input. Here we use a GLE generated on
+# `gle4md.org <https://gle4md.org/index.html?page=matrix&kind=smart&tslow=64&utslow=ps&smrange=6-3&outmode=ipi&aunits=ps>`_
+# for a 128-atom liquid sulfur box at 430 K. It is optimized for frequencies
+# up to about 521 cm\ :sup:`-1`, which covers the vibrations of sulfur. The
+# ``A`` matrix is given in the ``<thermostat mode='gle'>`` block of
+# ``data/input-sulfur-gle.xml``, and the ``get_nvt_stepper`` function applies
+# it before and after each FlashMD step, just like the other thermostats.
+
+with open("data/input-sulfur-gle.xml", "r") as input_xml:
+    sim = InteractiveSimulation(input_xml)
+
+sim.set_motion_step(
+    get_nvt_stepper(
+        sim, flashmd_model_16, device, rescale_energy=False, random_rotation=True
+    )
+)
+
+# 64 steps of 16 fs, i.e. about 1 ps of liquid sulfur dynamics
+sim.run(64)
+
+# %%
+# The temperature fluctuates around the target value. For a meaningful
+# comparison of vibrational spectra you would need much longer runs;
+# the `thermostats recipe <https://atomistic-cookbook.org/examples/thermostats/thermostats.html>`_
+# shows how to compute and post-process (deconvolute) the
+# vibrational density of states from GLE trajectories.
+
+data, info = read_output("sulfur-gle-flashmd.out")
+trj = read_trajectory("sulfur-gle-flashmd.pos_0.extxyz")
+
+chemiscope.show(
+    structures=trj,
+    properties={
+        "time": data["time"],
+        "potential": data["potential"],
+        "temperature": data["temperature"],
+    },
+    mode="default",
+    settings=chemiscope.quick_settings(
+        map_settings={
+            "x": {"property": "time", "scale": "linear"},
+            "y": {"property": "temperature", "scale": "linear"},
+        },
+        structure_settings={
+            "unitCell": True,
+        },
+        trajectory=True,
+    ),
+)
 # %%

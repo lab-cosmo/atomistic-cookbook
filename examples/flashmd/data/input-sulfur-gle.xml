@@ -1,0 +1,50 @@
+<simulation verbosity='low' threading='false'>
+   <total_steps>1000</total_steps>
+   <output prefix='sulfur-gle-flashmd'>
+      <trajectory stride='1' filename='pos' format='ase'> positions </trajectory>
+      <properties stride='1'> [ step, time{picosecond}, temperature{kelvin}, potential{electronvolt}, conserved{electronvolt} ] </properties>
+      <trajectory stride='1' filename='vel' format='xyz'> velocities </trajectory>
+   </output>
+   <prng>
+      <seed>32123</seed>
+   </prng>
+   <ffdirect name='driver' pbc="false">
+      <pes>metatomic</pes>
+      <parameters>{template:data/sulfur.xyz,model:pet-mad-s-v1.5.pt,device:cpu,non_conservative:True} </parameters>
+   </ffdirect>
+   <system>
+      <forces>
+          <force forcefield='driver'></force>
+      </forces>
+      <initialize nbeads='1'>
+        <file mode='ase'> data/sulfur.xyz </file>
+        <velocities mode='thermal' units='kelvin'> 430 </velocities>
+      </initialize>
+      <motion mode='dynamics'>
+         <dynamics mode='nvt'>
+            <timestep units='femtosecond'> 16 </timestep>
+            <!--
+              GLE from https://gle4md.org (kind=smart, Ns=6,
+              wmax/wmin=10^3, t_opt=64 ps, optimized up to ~521 cm^-1).
+              A is given in atomic units.
+            -->
+            <thermostat mode='gle'>
+              <A shape='(7,7)'>
+       [
+        4.791405833477e-05, 6.122883323059e-04, 6.203243525001e-05, 8.986301572220e-05, 3.048479273950e-05, -1.188829173698e-06, -1.892028453773e-05,
+        1.851240184585e-05, 2.523214918926e-03, -1.833160752246e-03, 2.876632110396e-04, 2.099862983459e-04, -4.957370483803e-05, 9.378944160993e-05,
+        8.984847572395e-05, 1.833160752246e-03, 8.437708529862e-04, 7.938734423950e-04, -2.845461820687e-05, 1.808612584565e-04, -3.749131504461e-04,
+        -9.191713021060e-05, -2.876632110396e-04, -7.938734423950e-04, 8.317677929192e-06, -2.363006210163e-06, 2.156272498685e-05, 2.902054596044e-05,
+        -3.050285458717e-05, -2.099862983459e-04, 2.845461820687e-05, 2.363006210163e-06, 4.383023993854e-08, -7.140358249162e-06, -2.472964528807e-06,
+        1.187412414216e-06, 4.957370483803e-05, -1.808612584565e-04, -2.156272498685e-05, 7.140358249162e-06, 1.398978666146e-08, 1.637973111990e-05,
+        1.892105552841e-05, -9.378944160993e-05, 3.749131504461e-04, -2.902054596044e-05, 2.472964528807e-06, -1.637973111990e-05, 9.874853166720e-13
+       ]
+              </A>
+            </thermostat>
+         </dynamics>
+      </motion>
+      <ensemble>
+         <temperature units="kelvin">430</temperature>
+      </ensemble>
+   </system>
+</simulation>
