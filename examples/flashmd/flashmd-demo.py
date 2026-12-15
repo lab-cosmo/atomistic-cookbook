@@ -211,7 +211,7 @@ chemiscope.show(
 # Using a GLE with FlashMD only requires changing the thermostat section in the
 # i-PI input. Here we use a GLE generated on
 # `gle4md.org <https://gle4md.org/index.html?page=matrix&kind=smart&tslow=64&utslow=ps&smrange=6-3&outmode=ipi&aunits=ps>`_
-# for a 128-atom liquid sulfur box at 430 K. It is optimized for frequencies
+# for a 200-atom liquid sulfur box at 430 K. It is optimized for frequencies
 # up to about 521 cm\ :sup:`-1`, which covers the vibrations of sulfur. The
 # ``A`` matrix is given in the ``<thermostat mode='gle'>`` block of
 # ``data/input-sulfur-gle.xml``, and the ``get_nvt_stepper`` function applies
