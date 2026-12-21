@@ -7,7 +7,8 @@ dependencies:
     - ase==3.22.1
     - matplotlib
     - featomic
-    - torch
+    # TEMPORARY: torch 2.16 removes TorchScript APIs (e.g. torch.jit.interface)
+    - torch<2.16
     - scipy
     - numpy
     - atomistic-cookbook-utils >=0.1,<0.2
