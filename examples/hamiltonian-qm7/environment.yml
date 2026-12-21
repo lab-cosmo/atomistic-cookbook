@@ -7,6 +7,8 @@ dependencies:
   - graphviz
   - pyscf=2.3.0
   - pip:
+      # TEMPORARY: torch 2.16 removes TorchScript APIs (e.g. torch.jit.interface)
+      - torch<2.16
       - pyscfad @ git+https://github.com/fishjojo/pyscfad.git@ml#egg=pyscfad
       - ase==3.22.1
       - seekpath

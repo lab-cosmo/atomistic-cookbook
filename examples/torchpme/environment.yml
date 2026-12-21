@@ -4,6 +4,8 @@ dependencies:
   - python=3.11
   - pip
   - pip:
+    # TEMPORARY: torch 2.16 removes TorchScript APIs (e.g. torch.jit.interface)
+    - torch<2.16
     - ase==3.22.1
     - mpltex
     - matplotlib
