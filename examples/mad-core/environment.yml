@@ -1,0 +1,21 @@
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+    - --extra-index-url https://download.pytorch.org/whl/cpu
+    # TEMPORARY: torch 2.16 removes TorchScript APIs (e.g. torch.jit.interface)
+    - torch <2.16
+    - ase >=3.24,<4.0
+    - matplotlib
+    - chemiscope >=1.0
+    - coresets @ git+https://github.com/sofiia-chorna/coresets.git@v0.1.0
+    - metatomic-ase >=0.1,<0.2
+    - metatomic-torch >=0.1.21,<0.2
+    - numpy
+    - pandas
+    - requests
+    - scikit-learn
+    - scipy
+    - atomistic-cookbook-utils >=0.1,<0.2
