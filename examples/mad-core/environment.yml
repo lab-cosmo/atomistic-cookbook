@@ -5,8 +5,7 @@ dependencies:
   - pip
   - pip:
     - --extra-index-url https://download.pytorch.org/whl/cpu
-    # TEMPORARY: torch 2.16 removes TorchScript APIs (e.g. torch.jit.interface)
-    - torch <2.16
+    - torch
     - ase >=3.24,<4.0
     - matplotlib
     - chemiscope >=1.0
