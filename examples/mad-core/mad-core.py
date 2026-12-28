@@ -13,11 +13,11 @@ compute.
 To help with this choice, `MAD-CORE <https://doi.org/10.24435/materialscloud:bz-bb>`_
 collects the :math:`2^{24}` most diverse structures selected from almost 1.7 billion
 public ones. They are ordered in nested levels, where level :math:`k` is the first
-:math:`2^k` structures. Every level covers the whole collection uniformly, and the
-resolution improves with :math:`k`. If we have a budget of 1024 DFT calculations, we can
-take the first 1024 structures, and they will uniformly cover all the others. If later
-we can afford more, we continue with the next level and keep the calculations that we
-already have. And if we have new structures, we can check whether they are already
+:math:`2^k` structures. Every level covers the data in a learned metric, and the
+coverage becomes finer with :math:`k`. If we have a budget of 1024 DFT calculations, we
+can take the first 1024 structures, and they will uniformly cover all the others. If
+later we can afford more, we continue with the next level and keep the calculations that
+we already have. And if we have new structures, we can check whether they are already
 covered before we compute them.
 
 In this recipe, we take 19 crystals of copper, from strongly compressed to slightly
@@ -179,28 +179,28 @@ copper = [bulk("Cu", "fcc", a=a, cubic=True) for a in lattice_parameters]
 copper_descriptors = np.array([compute_descriptor(structure) for structure in copper])
 
 # %%
-# For every crystal we compute the distance to the closest structure of the level, and
-# compare it with the *coverage radius* of the level. This is the largest distance from
-# the level to any of the structures that MAD-CORE was selected from. A crystal which is
-# farther than this is not covered by the level, and we call it new.
+# For every crystal we compute the distance to the closest structure of the level. To
+# decide if a crystal is covered, we need the *coverage radius* of the level, which is the
+# largest distance from the level to any of the structures that MAD-CORE was selected
+# from. We cannot compute it here, because we only have the selected structures. But at
+# each level, the *separation*, which is the smallest distance between two selected
+# structures, gives an upper bound on the coverage radius. We use this bound to identify
+# the copper crystals that fall outside the region covered by the level.
 #
-# We can read the coverage radius from the file. MAD-CORE is built with farthest point
-# sampling (FPS), which always picks the structure that is the farthest from the ones
-# already selected. So the distance stored for the last structure of the level is the
-# coverage radius.
+# The separation is the smallest of the distances stored in ``epsilon_sq``. We skip the
+# first structure, because there is nothing before it.
 
-distances = cdist(copper_descriptors, level_descriptors)
-closest = distances.min(axis=1)
+distance = cdist(copper_descriptors, level_descriptors).min(axis=1)
 
-coverage_radius = np.sqrt(level[-1].info["epsilon_sq"])
-is_new = closest > coverage_radius
+separation = np.sqrt(min(structure.info["epsilon_sq"] for structure in level[1:]))
+is_new = distance > separation
 
 fig, ax = plt.subplots(figsize=(7, 4.5), constrained_layout=True)
 
-ax.plot(lattice_parameters, closest, color="lightgray", zorder=0)
-ax.plot(lattice_parameters[~is_new], closest[~is_new], "o", label="covered")
-ax.plot(lattice_parameters[is_new], closest[is_new], "o", label="new")
-ax.axhline(coverage_radius, color="black", linestyle="--", label="coverage radius")
+ax.plot(lattice_parameters, distance, color="lightgray", zorder=0)
+ax.plot(lattice_parameters[~is_new], distance[~is_new], "o", label="covered")
+ax.plot(lattice_parameters[is_new], distance[is_new], "o", label="new")
+ax.axhline(separation, color="black", linestyle="--", label="separation")
 
 ax.set_xlabel("lattice parameter of copper (Å)")
 ax.set_ylabel("distance to MAD-CORE level 10")
@@ -208,19 +208,11 @@ ax.legend()
 plt.show()
 
 # %%
-# Only the three most compressed crystals are new. Note that this depends on the level.
-# The coverage radius is 2.73 for level 10, and it goes down to 0.22 for the last one
-# with :math:`2^{24}` structures. Level 10 is very coarse, and we can see it from the
-# structure which is the closest to copper at equilibrium.
-
-equilibrium = np.abs(lattice_parameters - 3.61).argmin()
-print(level[distances[equilibrium].argmin()].get_chemical_formula())
-
-# %%
-# It is a single hydrogen atom, so for a real study we should use a deeper level. We
-# repeated the comparison with the first :math:`2^{18}` structures, for which the
-# descriptors are in the ``madcore_features`` files of the record. The closest structure
-# is then a copper crystal, and the most compressed crystals are still new.
+# Only the three most compressed crystals are new, and the other ones are covered. Note
+# that this depends on the level. Level 10 has only 1024 structures, so it is coarse, and
+# a covered crystal can still be quite different from its closest structure. For a real
+# study we should use a deeper level. The separation is 2.73 for level 10, and it goes
+# down to 0.22 for level 24.
 
 
 # %%
@@ -242,8 +234,9 @@ print(level[distances[equilibrium].argmin()].get_chemical_formula())
 #
 # The new order is built level by level. We first fill a level with the structures from
 # the same level of the initial order (case 1), and then with the structures from its
-# deeper levels (case 2). The slots that remain are filled with FPS over all the
-# structures, both initial and new (case 3). The number of initial structures that we
+# deeper levels (case 2). The slots that remain are filled with farthest point sampling
+# (FPS), which always picks the structure that is the farthest from the ones already
+# selected, among both the initial and the new structures (case 3). The number of initial structures that we
 # keep is limited by the condition that the level still covers all the structures evenly.
 #
 # We use the implementation from `coresets <https://github.com/sofiia-chorna/coresets>`_.
@@ -253,7 +246,7 @@ new_order = accrete(
     X_anchor=torch.from_numpy(level_descriptors),
     X_candidates=torch.from_numpy(copper_descriptors),
     anchor_order=torch.arange(len(level)),
-    max_k=LEVEL,
+    max_level=LEVEL,
     verbose=False,
 ).numpy()
 
@@ -288,7 +281,9 @@ settings = chemiscope.quick_settings(
     symbol="origin",
     structure_settings={"unitCell": True},
 )
-settings["pinned"] = [origin.index("copper")]
+
+if "copper" in origin:
+    settings["pinned"] = [origin.index("copper")]
 
 chemiscope.show(
     [structures[i] for i in new_order],
@@ -326,25 +321,41 @@ for dataset_id, source in sources.head(5).iterrows():
 # The structures from `NOMAD <https://nomad-lab.eu>`_ are different. They come from many
 # separate uploads, and not all of them have a DOI or a paper. The last part of
 # ``source_reference`` is the ID of the NOMAD entry, and we use it to ask NOMAD for the
-# references that are available.
+# references. If there are none, or if NOMAD does not answer, we give the link to the page
+# of the entry.
 
-NOMAD = "https://nomad-lab.eu/prod/v1/api/v1/entries/"
+NOMAD = "https://nomad-lab.eu/prod/v1/"
+
+nomad_ids = [
+    structure.info["source_reference"].split("|")[-1]
+    for structure in level
+    if structure.info["dataset_id"] == "nomad"
+]
+query = {
+    "query": {"entry_id:any": nomad_ids},
+    "pagination": {"page_size": len(nomad_ids)},
+    "required": {"include": ["entry_id", "references", "datasets.doi"]},
+}
+
+try:
+    reply = requests.post(NOMAD + "api/v1/entries/query", json=query, timeout=60)
+    reply.raise_for_status()
+    entries = {entry["entry_id"]: entry for entry in reply.json()["data"]}
+except requests.RequestException as error:
+    print(f"NOMAD is not available: {error}")
+    entries = {}
+
 nomad_links = []
 
-for structure in level:
-    if structure.info["dataset_id"] == "nomad":
-        entry_id = structure.info["source_reference"].split("|")[-1]
-        entry = requests.get(NOMAD + entry_id, timeout=60).json()["data"]
+for entry_id in nomad_ids:
+    entry = entries.get(entry_id, {})
+    dois = [dataset.get("doi") for dataset in entry.get("datasets", [])]
+    links = [f"https://doi.org/{doi}" for doi in dois if doi]
+    links += entry.get("references") or []
+    links = links or [f"{NOMAD}gui/search/entries/entry/id/{entry_id}"]
 
-        dois = [dataset.get("doi") for dataset in entry.get("datasets", [])]
-        links = entry["references"] + [f"https://doi.org/{doi}" for doi in dois if doi]
-
-        nomad_links += links
-
-        print(f"{structure.get_chemical_formula()}, NOMAD entry {entry_id}")
-
-        for link in links or ["no reference"]:
-            print(f"    {link}")
+    print(f"NOMAD entry {entry_id}", *links, sep="\n    ")
+    nomad_links += links
 
 # %%
 # Please also cite `NOMAD <https://doi.org/10.21105/joss.05388>`_ itself. A few datasets
@@ -353,11 +364,12 @@ for structure in level:
 # MAD-CORE record.
 #
 # Most of the links are DOIs, and https://doi.org can return them in the BibTeX format.
-# This is how to save all the references to one file:
+# This is how to save the references with a DOI to ``sources.bib``, and the other links to
+# ``sources.txt``:
 #
 # .. code-block:: python
 #
-#     links = [*sources["upstream_url"], *sources["source_publication"], *nomad_links]
+#     links = {*sources["upstream_url"], *sources["source_publication"], *nomad_links}
 #     dois = {link for link in links if link.startswith("https://doi.org/")}
 #
 #     with open("sources.bib", "w") as file:
@@ -365,3 +377,6 @@ for structure in level:
 #             reply = requests.get(doi, headers={"Accept": "application/x-bibtex"})
 #             reply.raise_for_status()
 #             file.write(reply.text.strip() + "\n\n")
+#
+#     with open("sources.txt", "w") as file:
+#         file.write("\n".join(sorted(links - dois)) + "\n")
