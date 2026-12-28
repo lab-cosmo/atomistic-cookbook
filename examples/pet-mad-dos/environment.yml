@@ -7,7 +7,7 @@ dependencies:
   - tqdm
   - matplotlib
   - pip:
-    - upet>=0.2.6
+    - upet>=0.4.0
     - ase>=3.28
     - metatrain>=2026.3
     - atomistic-cookbook-utils >=0.1,<0.2

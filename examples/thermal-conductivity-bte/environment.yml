@@ -5,7 +5,7 @@ dependencies:
   - pip
   - pip:
     - ase>=3.23
-    - upet>=0.2.4
+    - upet>=0.4.0
     - chemiscope>1.0
     - kaldo>=2.2.0
     - spglib

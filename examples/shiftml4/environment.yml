@@ -10,5 +10,5 @@ dependencies:
     - numpy
     # ShiftML4 requires shiftml >=0.2
     - shiftml >=0.2.0,<0.3
-    - upet >= 0.3.0
+    - upet >= 0.4.0
     - atomistic-cookbook-utils >=0.1,<0.2
