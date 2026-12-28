@@ -56,7 +56,7 @@ import numpy as np
 import upet
 from atomistic_cookbook_utils import download_with_retry, run_command
 from ase.optimize import LBFGS
-from upet.calculator import UPETCalculator
+from upet.ase import UPETCalculator
 from ipi.utils.mathtools import get_rotation_quadrature_lebedev
 from ipi.scripting import (
     InteractiveSimulation,

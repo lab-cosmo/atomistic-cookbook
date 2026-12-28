@@ -66,7 +66,7 @@ from ase.filters import FrechetCellFilter
 from ase.optimize import FIRE
 
 import spglib
-from upet.calculator import UPETCalculator
+from upet.ase import UPETCalculator
 
 # Suppress warnings about matrix logarithm accuracy issued by scipy during geometry
 # optimization to avoid cluttering the output

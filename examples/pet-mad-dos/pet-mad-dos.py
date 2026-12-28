@@ -34,7 +34,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import torch
 from atomistic_cookbook_utils import download_with_retry, run_command
-from upet.calculator import PETMADDOSCalculator
+from upet.ase.dos import PETMADDOSCalculator
 from upet.utils import align_dos
 
 # %%

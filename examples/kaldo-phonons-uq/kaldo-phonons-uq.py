@@ -54,7 +54,7 @@ from ase.constraints import FixSymmetry
 from ase.filters import StrainFilter
 from ase.optimize import BFGS
 
-from upet.calculator import UPETCalculator
+from upet.ase import UPETCalculator
 from kaldo.ensemble import PhononsEnsemble
 from kaldo.observables.harmonic_with_q import HarmonicWithQ
 

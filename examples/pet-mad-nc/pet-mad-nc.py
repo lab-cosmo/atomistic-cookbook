@@ -52,7 +52,7 @@ from ipi.scripting import InteractiveSimulation, read_output, read_trajectory
 
 # metatomic ASE calculator
 from metatomic_ase import MetatomicCalculator
-from upet.calculator import UPETCalculator
+from upet.ase import UPETCalculator
 
 
 # %%
