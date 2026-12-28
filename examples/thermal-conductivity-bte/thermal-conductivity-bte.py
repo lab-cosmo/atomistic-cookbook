@@ -59,7 +59,7 @@ import kaldo.controllers.plotter as plotter
 from kaldo.conductivity import Conductivity
 from kaldo.forceconstants import ForceConstants
 from kaldo.phonons import Phonons
-from upet.calculator import UPETCalculator
+from upet.ase import UPETCalculator
 
 plt.rcParams["figure.autolayout"] = True
 

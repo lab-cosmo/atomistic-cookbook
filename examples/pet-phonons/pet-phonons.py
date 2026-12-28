@@ -60,7 +60,7 @@ import tempfile
 
 import spglib
 import upet
-from upet.calculator import UPETCalculator
+from upet.ase import UPETCalculator
 from phonopy import Phonopy
 from phonopy.structure.atoms import PhonopyAtoms
 
