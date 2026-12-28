@@ -68,7 +68,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from ase.optimize import BFGS
 from shiftml.ase import ShiftML
-from upet.ase import UPETCalculator
+from upet.calculator import UPETCalculator
 
 
 # %%
